@@ -83,7 +83,12 @@ export function getHeadProfileOption(id: HeadProfileId) {
 }
 
 function svgMarkup(viewBox: string, body: string) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet">${body}</svg>`;
+  // Keep the default image width but give canvas the artwork's actual aspect
+  // ratio instead of leaving it to fall back to a 300 × 150 viewport.
+  const [, , boxWidth, boxHeight] = viewBox.split(" ").map(Number);
+  const width = 300;
+  const height = width * boxHeight / boxWidth;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet">${body}</svg>`;
 }
 
 type CatalogId = keyof typeof cadArtwork;
