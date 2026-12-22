@@ -1666,6 +1666,7 @@ export function LabelGeneratorApp({ accent }: GridfinityAppProps) {
 
     QRCode.toString(trimmedQrUrl, {
       type: "svg",
+      width: 300, // Give the SVG a square intrinsic size for canvas drawing.
       errorCorrectionLevel: "M",
       margin: 1,
       color: {

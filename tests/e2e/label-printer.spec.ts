@@ -229,6 +229,27 @@ test("keeps printer controls clickable on a narrow screen", async ({ page }) => 
   expect(png.readUInt32BE(20)).toBe(567);
 });
 
+test("gives the generated SVGs intrinsic dimensions matching their artwork", async ({ page }) => {
+  await page.goto("/label-generator");
+  const preview = page.getByTestId("label-preview-transform");
+  await expect(preview.getByTestId("label-qr")).toBeAttached();
+  const sizes = await preview.evaluate((label) => {
+    const qr = label.querySelector<HTMLImageElement>('[data-testid="label-qr"]')!;
+    const qrRoot = new DOMParser().parseFromString(
+      decodeURIComponent(qr.src.split(",")[1]), "image/svg+xml",
+    ).documentElement;
+    return [...label.querySelectorAll("[data-artwork-profile] svg"), qrRoot].map((svg) => {
+      const [, , width, height] = svg.getAttribute("viewBox")!.split(" ").map(Number);
+      return {
+        ratio: Number(svg.getAttribute("width")) / Number(svg.getAttribute("height")),
+        expected: width / height,
+      };
+    });
+  });
+  expect(sizes).toHaveLength(3);
+  for (const { ratio, expected } of sizes) expect(ratio).toBeCloseTo(expected, 4);
+});
+
 test("keeps artwork proportions on the rectangular printer dot grid", async ({ page }) => {
   await page.goto("/label-generator");
   await expectRasterSize(page, 496, 85);
